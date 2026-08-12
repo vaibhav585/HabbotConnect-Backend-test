@@ -43,9 +43,7 @@ def test_overlapping_booking_rejected(
         {
             "parent_id": parent.id,
             "lsa_profile_id": lsa_profile.id,
-            "start_time": (
-                start + timedelta(minutes=15)
-            ).isoformat(),
+            "start_time": (start + timedelta(minutes=15)).isoformat(),
             "end_time": (end + timedelta(minutes=15)).isoformat(),
             "notes": "Overlapping request.",
         },

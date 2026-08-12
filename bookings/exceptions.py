@@ -16,4 +16,6 @@ class UnprocessableWebhookPayload(APIException):
 class ThirdPartyServiceError(APIException):
     status_code = 502
     default_code = "third_party_service_error"
-    default_detail = "The external service is unavailable or returned an invalid response."
+    default_detail = (
+        "The external service is unavailable or returned an invalid response."
+    )

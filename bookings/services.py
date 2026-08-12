@@ -9,7 +9,11 @@ import requests
 from django.db import transaction
 from django.db.models import Count, Exists, OuterRef, Prefetch, Q
 
-from bookings.exceptions import BookingConflict, ThirdPartyServiceError, UnprocessableWebhookPayload
+from bookings.exceptions import (
+    BookingConflict,
+    ThirdPartyServiceError,
+    UnprocessableWebhookPayload,
+)
 from bookings.models import BookingRequest, LSAProfile, Payment, Skill
 
 logger = logging.getLogger(__name__)
@@ -56,7 +60,9 @@ def create_booking(
         return BookingCreationResult(booking=booking, created=True)
 
 
-def search_available_lsas(*, skill_slugs: Iterable[str], available_from=None, available_to=None):
+def search_available_lsas(
+    *, skill_slugs: Iterable[str], available_from=None, available_to=None
+):
     skill_slugs = list(skill_slugs)
     queryset = LSAProfile.objects.filter(is_active=True)
 
@@ -86,7 +92,9 @@ def search_available_lsas(*, skill_slugs: Iterable[str], available_from=None, av
 
 def process_payment_webhook(*, payload: dict) -> tuple[Payment, BookingRequest, bool]:
     with transaction.atomic():
-        booking = BookingRequest.objects.select_for_update().get(pk=payload["booking_id"])
+        booking = BookingRequest.objects.select_for_update().get(
+            pk=payload["booking_id"]
+        )
 
         payment, created = Payment.objects.get_or_create(
             event_id=payload["event_id"],

@@ -9,7 +9,14 @@ from bookings.models import BookingRequest, LSAProfile, Parent, Payment, Skill
 class ParentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Parent
-        fields = ["id", "first_name", "last_name", "email", "phone_number", "child_support_notes"]
+        fields = [
+            "id",
+            "first_name",
+            "last_name",
+            "email",
+            "phone_number",
+            "child_support_notes",
+        ]
 
 
 class SkillSerializer(serializers.ModelSerializer):
@@ -63,7 +70,9 @@ class BookingRequestSerializer(serializers.ModelSerializer):
 
     def validate(self, attrs):
         if attrs["end_time"] <= attrs["start_time"]:
-            raise serializers.ValidationError({"end_time": "end_time must be after start_time."})
+            raise serializers.ValidationError(
+                {"end_time": "end_time must be after start_time."}
+            )
         return attrs
 
 
@@ -77,7 +86,9 @@ class LSASearchQuerySerializer(serializers.Serializer):
         available_to = attrs.get("available_to")
         if bool(available_from) ^ bool(available_to):
             raise serializers.ValidationError(
-                {"availability": "available_from and available_to must be provided together."}
+                {
+                    "availability": "available_from and available_to must be provided together."
+                }
             )
 
         if available_from and available_to:
@@ -108,5 +119,7 @@ class PaymentWebhookSerializer(serializers.Serializer):
     transaction_id = serializers.CharField(max_length=128)
     booking_id = serializers.IntegerField()
     provider = serializers.CharField(max_length=64)
-    status = serializers.ChoiceField(choices=[Payment.Status.SUCCEEDED, Payment.Status.FAILED])
+    status = serializers.ChoiceField(
+        choices=[Payment.Status.SUCCEEDED, Payment.Status.FAILED]
+    )
     payload_signature = serializers.CharField(max_length=255)

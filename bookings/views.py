@@ -14,7 +14,11 @@ from bookings.serializers import (
     LSAProfileSerializer,
     PaymentWebhookSerializer,
 )
-from bookings.services import create_booking, process_payment_webhook, search_available_lsas
+from bookings.services import (
+    create_booking,
+    process_payment_webhook,
+    search_available_lsas,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -24,7 +28,9 @@ class BookingCreateAPIView(APIView):
         serializer = BookingRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         booking = create_booking(**serializer.validated_data).booking
-        return Response(BookingRequestSerializer(booking).data, status=status.HTTP_201_CREATED)
+        return Response(
+            BookingRequestSerializer(booking).data, status=status.HTTP_201_CREATED
+        )
 
 
 class LSASearchAPIView(APIView):
@@ -38,7 +44,9 @@ class LSASearchAPIView(APIView):
         )
         data = LSAProfileSerializer(queryset, many=True).data
         logger.info("lsa_search_completed", extra={"result_count": len(data)})
-        return Response({"results": data, "count": len(data)}, status=status.HTTP_200_OK)
+        return Response(
+            {"results": data, "count": len(data)}, status=status.HTTP_200_OK
+        )
 
 
 class PaymentWebhookAPIView(APIView):
@@ -49,9 +57,13 @@ class PaymentWebhookAPIView(APIView):
         serializer = PaymentWebhookSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         try:
-            payment, booking, created = process_payment_webhook(payload=serializer.validated_data)
+            payment, booking, created = process_payment_webhook(
+                payload=serializer.validated_data
+            )
         except BookingRequest.DoesNotExist as exc:
-            raise UnprocessableWebhookPayload(detail="booking_id does not exist.") from exc
+            raise UnprocessableWebhookPayload(
+                detail="booking_id does not exist."
+            ) from exc
 
         return Response(
             {
